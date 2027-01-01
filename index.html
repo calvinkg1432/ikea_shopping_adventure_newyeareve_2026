@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雪地裡的「首席採購專員」— 摩登家庭版互動電子書</title>
+  <style>
+    :root {
+      --bg-warm: #FAF6F0;
+      --card-bg: #FFFFFF;
+      --ikea-blue: #0051BA;
+      --ikea-yellow: #FFDA1A;
+      --sitcom-red: #D94E41;
+      --text-main: #2B2D42;
+      --text-muted: #5C6274;
+      --couch-bg: #F1ECE1;
+      --border-soft: #E5DEC9;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg-warm);
+      color: var(--text-main);
+      line-height: 1.8;
+      padding: 20px;
+    }
+
+    .book-wrapper {
+      max-width: 860px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border-radius: 18px;
+      box-shadow: 0 14px 40px rgba(43, 45, 66, 0.12);
+      overflow: hidden;
+      border: 1px solid var(--border-soft);
+    }
+
+    /* Modern Family Style Header */
+    .show-header {
+      background: linear-gradient(135deg, var(--ikea-blue) 0%, #1B3B6F 100%);
+      color: #fff;
+      padding: 36px 32px;
+      text-align: center;
+      position: relative;
+      border-bottom: 6px solid var(--ikea-yellow);
+    }
+
+    .episode-badge {
+      display: inline-block;
+      background: var(--ikea-yellow);
+      color: var(--ikea-blue);
+      font-weight: 800;
+      font-size: 0.82rem;
+      letter-spacing: 1.5px;
+      padding: 4px 12px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .show-header h1 {
+      font-size: 2rem;
+      margin-bottom: 8px;
+      letter-spacing: 1px;
+    }
+
+    .show-header p {
+      font-size: 1rem;
+      opacity: 0.92;
+    }
+
+    /* Chapter Navigation */
+    .chapter-nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #F4F6FA;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .chapter-btn {
+      border: 2px solid transparent;
+      background: #fff;
+      color: var(--text-main);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    .chapter-btn:hover {
+      border-color: var(--ikea-blue);
+      color: var(--ikea-blue);
+    }
+
+    .chapter-btn.active {
+      background: var(--ikea-blue);
+      color: #fff;
+    }
+
+    /* Page Content */
+    .chapter-page {
+      display: none;
+      padding: 32px 36px;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .chapter-page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .scene-tag {
+      font-family: "Courier New", monospace;
+      font-size: 0.85rem;
+      font-weight: bold;
+      color: var(--sitcom-red);
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .chapter-title {
+      font-size: 1.55rem;
+      color: var(--ikea-blue);
+      margin-bottom: 18px;
+    }
+
+    .illustration-frame {
+      margin: 20px 0 24px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 4px solid #fff;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+      background: #EAE4D7;
+    }
+
+    .illustration-frame img {
+      width: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .illustration-caption {
+      background: #2B2D42;
+      color: #FAF6F0;
+      font-size: 0.86rem;
+      padding: 8px 14px;
+      text-align: center;
+    }
+
+    .story-text p {
+      margin-bottom: 16px;
+      font-size: 1.05rem;
+    }
+
+    /* Modern Family Confessional / Talking Head Box */
+    .confessional {
+      background: var(--couch-bg);
+      border-left: 5px solid var(--sitcom-red);
+      border-radius: 0 12px 12px 0;
+      padding: 18px 22px;
+      margin: 22px 0;
+      position: relative;
+    }
+
+    .confessional-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--sitcom-red);
+    }
+
+    .rec-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: "Courier New", monospace;
+      font-size: 0.78rem;
+      background: #fff;
+      padding: 2px 8px;
+      border-radius: 99px;
+      border: 1px solid #E2C5C2;
+    }
+
+    .rec-dot::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background: var(--sitcom-red);
+      border-radius: 50%;
+      animation: blink 1.2s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    .confessional p {
+      font-style: italic;
+      color: #3A3D52;
+      margin: 0;
+    }
+
+    .stage-direction {
+      font-style: normal;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* Interactive Quiz Box */
+    .quiz-box {
+      background: #F4F8FF;
+      border: 2px dashed var(--ikea-blue);
+      border-radius: 14px;
+      padding: 24px;
+      margin: 24px 0;
+    }
+
+    .quiz-box h3 {
+      color: var(--ikea-blue);
+      margin-bottom: 10px;
+      font-size: 1.2rem;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .quiz-btn {
+      text-align: left;
+      padding: 14px 18px;
+      border: 2px solid #D3E0F5;
+      background: #fff;
+      border-radius: 10px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+      color: var(--text-main);
+    }
+
+    .quiz-btn:hover {
+      border-color: var(--ikea-blue);
+      background: #EEF4FF;
+    }
+
+    .quiz-feedback {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 10px;
+      display: none;
+      font-size: 0.98rem;
+    }
+
+    .quiz-feedback.correct {
+      display: block;
+      background: #E8F8EE;
+      border: 1px solid #4CAF50;
+      color: #1E5631;
+    }
+
+    .quiz-feedback.wrong {
+      display: block;
+      background: #FFF3E6;
+      border: 1px solid #F59E0B;
+      color: #8A4B08;
+    }
+
+    /* Educational Takeaway Card */
+    .lesson-card {
+      background: linear-gradient(180deg, #FFFDF5 0%, #FAF3DC 100%);
+      border: 1px solid #EBD99F;
+      border-radius: 14px;
+      padding: 24px;
+      margin-top: 20px;
+    }
+
+    .lesson-card h3 {
+      color: #8A5A00;
+      margin-bottom: 12px;
+      font-size: 1.25rem;
+    }
+
+    .lesson-item {
+      margin-bottom: 14px;
+    }
+
+    .lesson-item strong {
+      color: var(--ikea-blue);
+    }
+
+    /* Footer Navigation */
+    .page-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 36px;
+      background: #F4F6FA;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .nav-action {
+      background: var(--ikea-blue);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-action:disabled {
+      background: #BCC5D3;
+      cursor: not-allowed;
+    }
+
+    .page-indicator {
+      font-weight: 700;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="book-wrapper">
+    <header class="show-header">
+      <div class="episode-badge">S01 · E01 | 聖誕愛丁堡特別篇</div>
+      <h1>《雪地裡的「首席採購專員」》</h1>
+      <p>澳門小朋友 K 的蘇格蘭冬日冒險 —— 偽紀錄片家庭喜劇互動繪本</p>
+    </header>
+
+    <nav class="chapter-nav">
+      <button class="chapter-btn active" onclick="goToPage(0)">第一幕：新車與雪山</button>
+      <button class="chapter-btn" onclick="goToPage(1)">第二幕：遇見 CheepCheep</button>
+      <button class="chapter-btn" onclick="goToPage(2)">第三幕：危機與大猜謎</button>
+      <button class="chapter-btn" onclick="goToPage(3)">第四幕：軟雪糕與成長課</button>
+    </nav>
+
+    <!-- Page 1 -->
+    <section class="chapter-page active" id="page-0">
+      <span class="scene-tag">INT. 哥哥的新車 — 聖誕假期中午</span>
+      <h2 class="chapter-title">第一幕：彭特蘭山下的白色奇遇</h2>
+
+      <div class="illustration-frame">
+        <img src="scene1.jpg" alt="一家五口乘哥哥的新車駛向愛丁堡宜家傢俬" />
+        <div class="illustration-caption">插畫一：窗外是積雪覆蓋的彭特蘭山丘（Pentland Hills），車內洋溢著節日的歡笑。</div>
+      </div>
+
+      <div class="story-text">
+        <p>聖誕期間，來自澳門的小朋友 K 飛抵愛丁堡，與爸爸、媽媽、大姐姐及哥哥一家五口團聚。前一晚愛丁堡下了一整夜的大雪，今天中午，全家人浩浩蕩蕩出發前往愛丁堡宜家傢俬，準備為新年前夕的客廳大變身。</p>
+        <p>對 K 來說，今天有雙重驚喜：一是窗外美得像明信片一樣的彭特蘭山雪景，二是——他第一次坐上哥哥剛買不久的新車！</p>
+      </div>
+
+      <div class="confessional">
+        <div class="confessional-header">
+          <span>🎬 沙發單人訪談：哥哥</span>
+          <span class="rec-dot">REC</span>
+        </div>
+        <p>「我必須澄清一下，我當然歡迎全家坐我的新車，真的！只是當 K 穿著沾滿雪水的靴子在後座跳躍時，我的心跳大概飆到了每分鐘一百八。」<span class="stage-direction">（苦笑著對鏡頭聳肩）</span></p>
+      </div>
+
+      <div class="confessional">
+        <div class="confessional-header">
+          <span>🎬 沙發單人訪談：爸爸 &amp; 媽媽</span>
+          <span class="rec-dot">REC</span>
+        </div>
+        <p>爸爸：「你知道嗎？澳門很少下雪，看到 K 指著彭特蘭山丘大叫的樣子，我覺得自己就像電影裡帶孩子去北極的酷爸爸。」<br>
+        媽媽：<span class="stage-direction">（斜眼看著爸爸）</span>「開車的明明是哥哥，你只是坐在副駕負責吃零食。」</p>
+      </div>
+    </section>
+
+    <!-- Page 2 -->
+    <section class="chapter-page" id="page-1">
+      <span class="scene-tag">INT. 愛丁堡宜家傢俬入口 — 午後</span>
+      <h2 class="chapter-title">第二幕：一見鍾情的新朋友 CheepCheep</h2>
+
+      <div class="illustration-frame">
+        <img src="scene2.jpg" alt="小朋友K在宜家門口抱起猩猩公仔CheepCheep" />
+        <div class="illustration-caption">插畫二：愛丁堡宜家入口處的毛毛猩猩公仔，瞬間俘虜了小朋友 K 的心。</div>
+      </div>
+
+      <div class="story-text">
+        <p>剛推開宜家傢俬的大門，一隻十二分可愛、毛茸茸的紅棕色猩猩公仔就坐在入口處的鐵籃裡向 K 招手。K 一個箭步衝過去抱住它，笑得見牙不見眼，還當場為它取了一個響亮又可愛的名字——<strong>CheepCheep</strong>！</p>
+      </div>
+
+      <div class="confessional">
+        <div class="confessional-header">
+          <span>🎬 沙發單人訪談：小朋友 K（懷裡緊緊抱著 CheepCheep）</span>
+          <span class="rec-dot">REC</span>
+        </div>
+        <p>「大家都在看沙發跟窗簾，但說真的，CheepCheep 才是今天客廳佈置的靈魂人物。它自己跟我說它想跟我們回家過新年的！」<span class="stage-direction">（用力點頭，幫公仔揮了揮手）</span></p>
+      </div>
+    </section>
+
+    <!-- Page 3 -->
+    <section class="chapter-page" id="page-2">
+      <span class="scene-tag">INT. 宜家陳列室 — 兩小時後</span>
+      <h2 class="chapter-title">第三幕：兩小時的倦意風暴與「大姐姐的奇想」</h2>
+
+      <div class="illustration-frame">
+        <img src="scene3.jpg" alt="大姐姐用宜家鉛筆與清單安撫小朋友K" />
+        <div class="illustration-caption">插畫三：危機變轉機！大姐姐拿出的宜家現場小道具，讓小朋友 K 瞬間冷靜下來。</div>
+      </div>
+
+      <div class="story-text">
+        <p>在北歐風陳列室裡走了整整兩個小時，小朋友 K 開始感到疲倦，雙腳發酸，嘴角也越嘟越高。就在他開始出現小朋友常見的不滿情緒、眼看一場「商場大鬧劇」即將上演時，大姐姐環顧現場提供給顧客的設計與購物用具，靈機一觸，瞬間讓 K 忘卻所有不滿、冷靜又專注地投入其中！</p>
+      </div>
+
+      <div class="quiz-box">
+        <h3>🔍 互動大猜謎：大姐姐究竟用了哪一招？</h3>
+        <p>以愛丁堡宜家傢俬現場提供給顧客的用具為線索，請點擊選出你的猜想：</p>
+        <div class="quiz-options">
+          <button class="quiz-btn" onclick="checkAnswer('A')">
+            <strong>A.</strong> 讓小朋友 K 當「小設計師」，拿出宜家紙尺為家人量度傢俱。
+          </button>
+          <button class="quiz-btn" onclick="checkAnswer('B')">
+            <strong>B.</strong> 讓小朋友 K 當「採購專員」，拿出迷你鉛筆與紙本清單為家人記錄購物清單。
+          </button>
+          <button class="quiz-btn" onclick="checkAnswer('C')">
+            <strong>C.</strong> 讓小朋友 K 當「雪糕專員」，在雪糕機為家人製作及準備雪糕。
+          </button>
+        </div>
+        <div class="quiz-feedback" id="quiz-feedback"></div>
+      </div>
+
+      <div class="confessional">
+        <div class="confessional-header">
+          <span>🎬 沙發單人訪談：大姐姐</span>
+          <span class="rec-dot">REC</span>
+        </div>
+        <p>「對付累了的小朋友，千萬別講大道理。給他一支免費的小鉛筆、一張購物清單，再封他一個聽起來很厲害的職稱——『首席採購專員』！相信我，這比任何玩具都管用。」<span class="stage-direction">（自信地對鏡頭眨眼）</span></p>
+      </div>
+    </section>
+
+    <!-- Page 4 -->
+    <section class="chapter-page" id="page-3">
+      <span class="scene-tag">INT. 宜家小食部 BISTRO — 黃昏</span>
+      <h2 class="chapter-title">第四幕：軟雪糕的滿足與人生發光的秘密</h2>
+
+      <div class="illustration-frame">
+        <img src="scene4.jpg" alt="一家五口在宜家小食部享用軟雪糕並準備回家佈置新年客廳" />
+        <div class="illustration-caption">插畫四：香甜的軟雪糕、滿載而歸的藍色購物袋，與窗外夕陽下的愛丁堡雪景。</div>
+      </div>
+
+      <div class="story-text">
+        <p>在「首席採購專員」K 的認真記錄下，一家人順利買齊了新年前夕佈置客廳的所有用品。離開前，每人都拿到了一支冰涼香滑的軟雪糕。K 一邊舔著雪糕，一邊抱著 CheepCheep，滿足地跟家人坐上哥哥的新車，開心地回家佈置溫馨的新年客廳。</p>
+      </div>
+
+      <div class="confessional">
+        <div class="confessional-header">
+          <span>🎬 季終感性旁白：爸爸（配樂漸起，全家人笑著佈置客廳的蒙太奇畫面）</span>
+          <span class="rec-dot">REC</span>
+        </div>
+        <p>「我們總以為教育是坐在書桌前背誦厚厚的課本。但其實，生活中每一次細心的觀察、每一次動手參與，都在悄悄為孩子存下未來的能量。就像今天這支短短的小鉛筆——它畫下的不只是一張購物清單，而是一個孩子學會承擔、學會發光的起點。」</p>
+      </div>
+
+      <div class="lesson-card">
+        <h3>🌟 編輯推薦・親子共讀教育意義</h3>
+        <div class="lesson-item">
+          <strong>1. 生活智慧源自日常的用心觀察：</strong>
+          大姐姐善用商場裡隨手可得的免費鉛筆與清單，敏銳察覺弟弟需要的是「參與感」，這份把危機化為樂趣的巧思，正是平日用心觀察生活所累積的智慧。
+        </div>
+        <div class="lesson-item">
+          <strong>2. 知識需要點滴積累，結合經驗方能發光發熱：</strong>
+          教育的重要性，在於從小把學習由一點一滴慢慢積蓄，直至完成學業。然而，真正的成長不止於書本知識，更要結合人生經驗與實踐——在適當的時候，知識與經驗的融合，便是讓你發光發熱的最重要元素。
+        </div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <button class="nav-action" id="prev-btn" onclick="changePage(-1)" disabled>← 上一幕</button>
+      <span class="page-indicator" id="page-indicator">第 1 / 4 幕</span>
+      <button class="nav-action" id="next-btn" onclick="changePage(1)">下一幕 →</button>
+    </footer>
+  </div>
+
+  <script>
+    let currentPage = 0;
+    const totalPages = 4;
+
+    function goToPage(index) {
+      currentPage = index;
+      document.querySelectorAll('.chapter-page').forEach((page, i) => {
+        page.classList.toggle('active', i === index);
+      });
+      document.querySelectorAll('.chapter-btn').forEach((btn, i) => {
+        btn.classList.toggle('active', i === index);
+      });
+      document.getElementById('prev-btn').disabled = index === 0;
+      document.getElementById('next-btn').disabled = index === totalPages - 1;
+      document.getElementById('page-indicator').textContent = `第 ${index + 1} / ${totalPages} 幕`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function changePage(step) {
+      const next = currentPage + step;
+      if (next >= 0 && next < totalPages) {
+        goToPage(next);
+      }
+    }
+
+    function checkAnswer(choice) {
+      const feedback = document.getElementById('quiz-feedback');
+      if (choice === 'B') {
+        feedback.className = 'quiz-feedback correct';
+        feedback.innerHTML = '🎉 <strong>答對了！真實答案正是 B！</strong><br>大姐姐拿了宜家現場免費提供的迷你鉛筆與購物清單，委任小朋友 K 成為家人的「首席採購專員」，瞬間激發了他的責任感與專注力，情緒小風暴立刻煙消雲散！';
+      } else if (choice === 'A') {
+        feedback.className = 'quiz-feedback wrong';
+        feedback.innerHTML = '📏 <strong>很接近喔！</strong>紙尺確實是宜家的經典工具，不過 K 已經走了兩小時有點累，蹲上蹲下量尺寸太耗體力啦！再試試另一個選項吧？';
+      } else {
+        feedback.className = 'quiz-feedback wrong';
+        feedback.innerHTML = '🍦 <strong>哈哈，軟雪糕是最後的獎勵！</strong>那時候他們還在二樓陳列室呢，還沒走到小食部喔！再猜猜大姐姐在陳列室裡拿了什麼法寶？';
+      }
+    }
+  </script>
+</body>
+</html>
